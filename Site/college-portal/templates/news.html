@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Новости - College Portal{% endblock %}
+
+{% block content %}
+<div class="news-container">
+    <h1>📢 Новости и объявления</h1>
+
+    {% if session.role == 'admin' %}
+    <div class="create-news-form">
+        <h3>Добавить новость</h3>
+        <form id="newsForm">
+            <div class="form-group">
+                <input type="text" id="newsTitle" placeholder="Заголовок" required>
+            </div>
+            <div class="form-group">
+                <textarea id="newsContent" placeholder="Содержание новости..." rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Опубликовать</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="news-list">
+        {% for item in news.items %}
+        <article class="news-card" id="news-{{ item.id }}">
+            <h2>{{ item.title }}</h2>
+            <p class="news-meta">Автор: {{ item.author.username }} | {{ item.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            <div class="news-content">{{ item.content }}</div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- ПАГИНАЦИЯ -->
+    <div class="pagination">
+        {% if news.has_prev %}
+            <a href="?page=1">«</a>
+            <a href="?page={{ news.prev_num }}">Назад</a>
+        {% endif %}
+
+        {% for page_num in news.iter_pages() %}
+            {% if page_num %}
+                {% if page_num == news.page %}
+                    <span class="current-page">{{ page_num }}</span>
+                {% else %}
+                    <a href="?page={{ page_num }}">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if news.has_next %}
+            <a href="?page={{ news.next_num }}">Далее</a>
+            <a href="?page={{ news.pages }}">»</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

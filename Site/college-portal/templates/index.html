@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - College Portal{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Добро пожаловать в портал колледжа</h1>
+        <p>Ваш центр для обучения, взаимодействия и успеха</p>
+        {% if not session.user_id %}
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary">Зарегистрироваться</a>
+                <a href="/login" class="btn btn-secondary">Войти</a>
+            </div>
+        {% else %}
+            <div class="hero-buttons">
+                <a href="/schedule" class="btn btn-primary">Мое расписание</a>
+                <a href="/forum" class="btn btn-secondary">К форуму</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="features">
+    <h2>Основные возможности</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3>📅 Расписание</h3>
+            <p>Просмотрите расписание вашей группы в удобном формате</p>
+        </div>
+        <div class="feature-card">
+            <h3>💬 Форум</h3>
+            <p>Общайтесь со студентами и преподавателями</p>
+        </div>
+        <div class="feature-card">
+            <h3>📢 Новости</h3>
+            <p>Следите за последними новостями и объявлениями</p>
+        </div>
+        <div class="feature-card">
+            <h3>👤 Профиль</h3>
+            <p>Управляйте своим профилем и настройками</p>
+        </div>
+    </div>
+</section>
+
+{% if news %}
+<section class="latest-news">
+    <h2>Последние новости</h2>
+    <div class="news-list">
+        {% for item in news %}
+        <article class="news-item">
+            <h3>{{ item.title }}</h3>
+            <p class="news-date">{{ item.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            <p class="news-preview">{{ item.content[:150] }}...</p>
+            <a href="/news#news-{{ item.id }}" class="read-more">Читать далее →</a>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

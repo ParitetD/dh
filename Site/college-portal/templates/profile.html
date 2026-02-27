@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль - College Portal{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-card">
+        <h1>Мой профиль</h1>
+        <div class="profile-info">
+            <p><strong>Имя:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Группа:</strong> {{ user.group or 'Не указана' }}</p>
+            <p><strong>Роль:</strong> 
+                {% if user.role == 'student' %}
+                    Студент
+                {% elif user.role == 'teacher' %}
+                    Преподаватель
+                {% else %}
+                    Администратор
+                {% endif %}
+            </p>
+            <p><strong>Дата регистрации:</strong> {{ user.created_at.strftime('%d.%m.%Y') }}</p>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat">
+                <span class="stat-number">{{ user.posts|length }}</span>
+                <span class="stat-label">Постов</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ user.comments|length }}</span>
+                <span class="stat-label">Комментариев</span>
+            </div>
+        </div>
+
+        <a href="/logout" class="btn btn-secondary">Выход</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Расписание - College Portal{% endblock %}
+
+{% block content %}
+<div class="schedule-container">
+    <h1>📅 Расписание</h1>
+    
+    <div class="group-selector">
+        <label for="groupSelect">Выберите группу:</label>
+        <select id="groupSelect" onchange="filterSchedule(this.value)">
+            <option value="">-- Выберите группу --</option>
+            {% for group in groups %}
+                <option value="{{ group }}" {% if group == selected_group %}selected{% endif %}>{{ group }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {% if schedules %}
+    <div class="schedule-grid">
+        {% set current_day = None %}
+        {% for schedule in schedules %}
+            {% if schedule.day != current_day %}
+                {% if current_day %}
+                    </div>
+                {% endif %}
+                <h3 class="day-header">{{ schedule.day }}</h3>
+                <div class="day-schedule">
+                {% set current_day = schedule.day %}
+            {% endif %}
+            
+            <div class="schedule-item">
+                <div class="time">{{ schedule.time_start }} - {{ schedule.time_end }}</div>
+                <div class="subject">{{ schedule.subject }}</div>
+                <div class="teacher">{{ schedule.teacher or 'Не указан' }}</div>
+                <div class="classroom">Кабинет: {{ schedule.classroom or '??' }}</div>
+            </div>
+        {% endfor %}
+        {% if current_day %}
+            </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <p class="empty-message">Расписание не найдено. Выберите группу.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Форум - College Portal{% endblock %}
+
+{% block content %}
+<div class="forum-container">
+    <h1>💬 Форум</h1>
+    
+    {% if session.user_id %}
+    <div class="create-post-form">
+        <h3>Создать новый пост</h3>
+        <form id="postForm">
+            <div class="form-group">
+                <input type="text" id="postTitle" placeholder="Заголовок" required>
+            </div>
+            <div class="form-group">
+                <textarea id="postContent" placeholder="Содержание поста..." rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Опубликовать</button>
+        </form>
+    </div>
+    {% else %}
+    <p><a href="/login">Войдите</a> чтобы создать пост</p>
+    {% endif %}
+
+    <div class="posts-list">
+        {% for post in posts.items %}
+        <article class="post-card" data-post-id="{{ post.id }}">
+            <div class="post-header">
+                <h3>{{ post.title }}</h3>
+                <span class="post-author">{{ post.author.username }}</span>
+                <span class="post-date">{{ post.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+            </div>
+            <div class="post-content">{{ post.content }}</div>
+            <div class="post-footer">
+                <button class="like-btn" data-post-id="{{ post.id }}">
+                    ❤️ <span class="like-count">{{ post.likes }}</span>
+                </button>
+                <span class="comments-count">💬 {{ post.comments|length }}</span>
+            </div>
+
+            <div class="comments-section">
+                {% if post.comments %}
+                    {% for comment in post.comments %}
+                    <div class="comment">
+                        <strong>{{ comment.author.username }}</strong>
+                        <span class="comment-date">{{ comment.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                        <p>{{ comment.content }}</p>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if session.user_id %}
+                <form class="comment-form" data-post-id="{{ post.id }}">
+                    <input type="text" placeholder="Ваш комментарий..." class="comment-input" required>
+                    <button type="submit" class="btn btn-small">Ответить</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+
+        {% if posts.total == 0 %}
+        <p class="empty-message">Постов пока нет. Будьте первым!</p>
+        {% endif %}
+    </div>
+
+    <!-- ПАГИНАЦИЯ -->
+    {% if posts.pages > 1 %}
+    <div class="pagination">
+        {% if posts.has_prev %}
+            <a href="?page=1">«</a>
+            <a href="?page={{ posts.prev_num }}">Назад</a>
+        {% endif %}
+
+        {% for page_num in posts.iter_pages() %}
+            {% if page_num %}
+                {% if page_num == posts.page %}
+                    <span class="current-page">{{ page_num }}</span>
+                {% else %}
+                    <a href="?page={{ page_num }}">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if posts.has_next %}
+            <a href="?page={{ posts.next_num }}">Далее</a>
+            <a href="?page={{ posts.pages }}">»</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
